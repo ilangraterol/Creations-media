@@ -1,0 +1,156 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard - Video Automation{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <h2 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-2">Total Videos</h6>
+                        <h2 class="mb-0">{{ total_videos }}</h2>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="bi bi-collection-play"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-2">Pendientes</h6>
+                        <h2 class="mb-0 text-warning">{{ pending_videos }}</h2>
+                    </div>
+                    <div class="stat-icon text-warning">
+                        <i class="bi bi-clock"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-2">Procesando</h6>
+                        <h2 class="mb-0 text-info">{{ processing_videos }}</h2>
+                    </div>
+                    <div class="stat-icon text-info">
+                        <i class="bi bi-arrow-repeat"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-2">Completados</h6>
+                        <h2 class="mb-0 text-success">{{ completed_videos }}</h2>
+                    </div>
+                    <div class="stat-icon text-success">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-2">Total Plantillas</h6>
+                        <h2 class="mb-0">{{ total_templates }}</h2>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="bi bi-layout-text-window"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-2">Plantillas Activas</h6>
+                        <h2 class="mb-0 text-success">{{ active_templates }}</h2>
+                    </div>
+                    <div class="stat-icon text-success">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-2">Errores</h6>
+                        <h2 class="mb-0 text-danger">{{ error_videos }}</h2>
+                    </div>
+                    <div class="stat-icon text-danger">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Videos Recientes</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Tema</th>
+                                    <th>Título</th>
+                                    <th>Estado</th>
+                                    <th>Plantilla</th>
+                                    <th>Fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for video in recent_videos %}
+                                <tr>
+                                    <td>{{ video.topic }}</td>
+                                    <td>{{ video.title|truncatechars:50 }}</td>
+                                    <td>
+                                        {% if video.status == 'PENDING' %}
+                                        <span class="badge badge-pending">Pendiente</span>
+                                        {% elif video.status == 'PROCESSING' %}
+                                        <span class="badge badge-processing">Procesando</span>
+                                        {% elif video.status == 'DONE' %}
+                                        <span class="badge badge-done">Completado</span>
+                                        {% else %}
+                                        <span class="badge badge-error">Error</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ video.template.name|default:"-" }}</td>
+                                    <td>{{ video.created_at|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">No hay videos recientes</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Lista de Videos - Video Automation{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <h2 class="mb-4"><i class="bi bi-collection-play"></i> Videos</h2>
+    
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label for="status" class="form-label">Filtrar por estado</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">Todos</option>
+                        <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>Pendiente</option>
+                        <option value="PROCESSING" {% if status_filter == 'PROCESSING' %}selected{% endif %}>Procesando</option>
+                        <option value="DONE" {% if status_filter == 'DONE' %}selected{% endif %}>Completado</option>
+                        <option value="ERROR" {% if status_filter == 'ERROR' %}selected{% endif %}>Error</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-filter"></i> Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tema</th>
+                            <th>Título</th>
+                            <th>Estado</th>
+                            <th>Plantilla</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for video in videos %}
+                        <tr>
+                            <td>{{ video.id }}</td>
+                            <td>{{ video.topic }}</td>
+                            <td>{{ video.title|truncatechars:40 }}</td>
+                            <td>
+                                {% if video.status == 'PENDING' %}
+                                <span class="badge badge-pending">Pendiente</span>
+                                {% elif video.status == 'PROCESSING' %}
+                                <span class="badge badge-processing">Procesando</span>
+                                {% elif video.status == 'DONE' %}
+                                <span class="badge badge-done">Completado</span>
+                                {% else %}
+                                <span class="badge badge-error">Error</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ video.template.name|default:"-" }}</td>
+                            <td>{{ video.created_at|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#videoModal{{ video.id }}">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">No hay videos</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

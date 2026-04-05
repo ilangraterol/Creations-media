@@ -1,0 +1,216 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Configuración - Video Automation{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <h2 class="mb-4"><i class="bi bi-gear"></i> Configuración Global</h2>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-film"></i> Configuración de Video</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="language" class="form-label">Idioma por defecto</label>
+                            <select class="form-select" id="language" name="language">
+                                <option value="">Seleccionar...</option>
+                                {% for lang in languages %}
+                                <option value="{{ lang.id }}" {% if config.language_id == lang.id %}selected{% endif %}>
+                                    {{ lang.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="video_format" class="form-label">Formato de video</label>
+                            <select class="form-select" id="video_format" name="video_format">
+                                <option value="">Seleccionar...</option>
+                                {% for format in video_formats %}
+                                <option value="{{ format.id }}" {% if config.video_format_id == format.id %}selected{% endif %}>
+                                    {{ format.name }} ({{ format.width }}x{{ format.height }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="estimated_duration" class="form-label">Duración estimada (segundos)</label>
+                            <input type="number" class="form-control" id="estimated_duration" name="estimated_duration" 
+                                   value="{{ config.estimated_duration|default:60 }}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="narration_speed" class="form-label">Velocidad de narración</label>
+                            <input type="number" class="form-control" id="narration_speed" name="narration_speed" 
+                                   value="{{ config.narration_speed|default:1.0 }}" step="0.1" min="0.5" max="2.0">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-images"></i> Fuentes de Imágenes</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="pexels_enabled" name="pexels_enabled" 
+                                   {% if config.pexels_enabled %}checked{% endif %}>
+                            <label class="form-check-label" for="pexels_enabled">Pexels API</label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="pexels_api_key" class="form-label">Pexels API Key</label>
+                            <input type="text" class="form-control" id="pexels_api_key" name="pexels_api_key" 
+                                   value="{{ config.pexels_api_key|default:'' }}">
+                        </div>
+                        
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="pixabay_enabled" name="pixabay_enabled" 
+                                   {% if config.pixabay_enabled %}checked{% endif %}>
+                            <label class="form-check-label" for="pixabay_enabled">Pixabay API</label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="pixabay_api_key" class="form-label">Pixabay API Key</label>
+                            <input type="text" class="form-control" id="pixabay_api_key" name="pixabay_api_key" 
+                                   value="{{ config.pixabay_api_key|default:'' }}">
+                        </div>
+                        
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="unsplash_enabled" name="unsplash_enabled" 
+                                   {% if config.unsplash_enabled %}checked{% endif %}>
+                            <label class="form-check-label" for="unsplash_enabled">Unsplash API</label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="unsplash_access_key" class="form-label">Unsplash Access Key</label>
+                            <input type="text" class="form-control" id="unsplash_access_key" name="unsplash_access_key" 
+                                   value="{{ config.unsplash_access_key|default:'' }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-mic"></i> Narración (Deepgram TTS)</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="use_deepgram" name="use_deepgram" 
+                                   {% if config.use_deepgram %}checked{% endif %}>
+                            <label class="form-check-label" for="use_deepgram">Usar Deepgram para narración</label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="deepgram_api_key" class="form-label">Deepgram API Key</label>
+                            <input type="text" class="form-control" id="deepgram_api_key" name="deepgram_api_key" 
+                                   value="{{ config.deepgram_api_key|default:'' }}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="deepgram_voice" class="form-label">Voz Deepgram</label>
+                            <select class="form-select" id="deepgram_voice" name="deepgram_voice">
+                                <option value="aura-2-aquila-es" {% if config.deepgram_voice == 'aura-2-aquila-es' %}selected{% endif %}>Áquila (Español Latino Masculino)</option>
+                                <option value="aura-2-selena-es" {% if config.deepgram_voice == 'aura-2-selena-es' %}selected{% endif %}>Selena (Español Latino Femenino)</option>
+                                <option value="aura-2-estrella-es" {% if config.deepgram_voice == 'aura-2-estrella-es' %}selected{% endif %}>Estrella (Español Mexicano)</option>
+                                <option value="aura-2-javier-es" {% if config.deepgram_voice == 'aura-2-javier-es' %}selected{% endif %}>Javier (Español Mexicano)</option>
+                                <option value="aura-2-nestor-es" {% if config.deepgram_voice == 'aura-2-nestor-es' %}selected{% endif %}>Néstor (Español España)</option>
+                                <option value="aura-2-celeste-es" {% if config.deepgram_voice == 'aura-2-celeste-es' %}selected{% endif %}>Celeste (Español Colombiano)</option>
+                            </select>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="use_gtts_fallback" name="use_gtts_fallback" 
+                                   {% if config.use_gtts_fallback %}checked{% endif %}>
+                            <label class="form-check-label" for="use_gtts_fallback">Usar gTTS si Deepgram falla</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-robot"></i> Generación de Contenido (OpenRouter)</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="use_openrouter" name="use_openrouter" 
+                                   {% if config.use_openrouter %}checked{% endif %}>
+                            <label class="form-check-label" for="use_openrouter">Usar OpenRouter para generar contenido</label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="openrouter_api_key" class="form-label">OpenRouter API Key</label>
+                            <input type="text" class="form-control" id="openrouter_api_key" name="openrouter_api_key" 
+                                   value="{{ config.openrouter_api_key|default:'' }}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="openrouter_model" class="form-label">Modelo OpenRouter</label>
+                            <select class="form-select" id="openrouter_model" name="openrouter_model">
+                                <option value="openai/gpt-4o-mini" {% if config.openrouter_model == 'openai/gpt-4o-mini' %}selected{% endif %}>GPT-4o Mini</option>
+                                <option value="openai/gpt-4o" {% if config.openrouter_model == 'openai/gpt-4o' %}selected{% endif %}>GPT-4o</option>
+                                <option value="anthropic/claude-3.5-sonnet" {% if config.openrouter_model == 'anthropic/claude-3.5-sonnet' %}selected{% endif %}>Claude 3.5 Sonnet</option>
+                                <option value="google/gemini-2.0-flash-exp" {% if config.openrouter_model == 'google/gemini-2.0-flash-exp' %}selected{% endif %}>Gemini 2.0 Flash</option>
+                                <option value="meta-llama/llama-3.3-70b-instruct" {% if config.openrouter_model == 'meta-llama/llama-3.3-70b-instruct' %}selected{% endif %}>Llama 3.3 70B</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-music-note"></i> Fuentes de Música</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="youtube_audio_enabled" name="youtube_audio_enabled" 
+                                   {% if config.youtube_audio_enabled %}checked{% endif %}>
+                            <label class="form-check-label" for="youtube_audio_enabled">YouTube Audio Library</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-cpu"></i> Procesamiento</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="max_workers" class="form-label">Workers simultáneos</label>
+                            <input type="number" class="form-control" id="max_workers" name="max_workers" 
+                                   value="{{ config.max_workers|default:2 }}" min="1" max="10">
+                        </div>
+                        <div class="mb-3">
+                            <label for="retry_attempts" class="form-label">Intentos de reintento</label>
+                            <input type="number" class="form-control" id="retry_attempts" name="retry_attempts" 
+                                   value="{{ config.retry_attempts|default:3 }}" min="1" max="10">
+                        </div>
+                        <div class="mb-3">
+                            <label for="retry_delay" class="form-label">Delay entre reintentos (segundos)</label>
+                            <input type="number" class="form-control" id="retry_delay" name="retry_delay" 
+                                   value="{{ config.retry_delay|default:60 }}" min="10">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i> Guardar Configuración
+            </button>
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary ms-2">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
