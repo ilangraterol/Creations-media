@@ -1,0 +1,20 @@
+Bienvenido al proyecto Video Automation System!
+Este sistema genera videos automáticamente a partir de un tema usando IA.
+Lo que necesitas saber:
+1. Tecnologías: Django + MoviePy + OpenRouter (IA) + gTTS (voz)
+2. Para empezar:
+      cd C:\code\generador de video automatico
+   python -m venv venv
+   venv\Scripts\activate
+   pip install django moviepy gTTS pillow requests yt-dlp youtube-search imageio-ffmpeg
+   python manage.py runserver
+   
+3. Acceder: http://localhost:8000/admin/
+4. Cómo funciona:
+   - Ingresas un tema (ej: "Beneficios del ejercicio")
+   - El sistema genera título, descripción y script con IA
+   - Crea el video con narración automática
+5. Documentación:
+   - README.md - Guía completa
+   - GUIA_OPERADOR.md - Guía rápida para operadores
+Importante: Las APIs ya están configuradas (OpenRouter). Puedes empezar a generar videos inmediatamente.
